@@ -1,0 +1,39 @@
+@media print {
+    .sidebar,
+    .topbar,
+    .sidebar-overlay,
+    .no-print,
+    .page-actions,
+    .table-toolbar,
+    .pagination-bar {
+        display: none !important;
+    }
+
+    body, html {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt;
+    }
+
+    .main-container {
+        margin-left: 0 !important;
+    }
+
+    .page-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .card {
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .report-print-header {
+        display: block !important;
+        border-bottom: 2px solid #14283F;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+    }
+}
