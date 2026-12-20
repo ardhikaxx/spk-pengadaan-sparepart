@@ -1,55 +1,60 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CriteriaController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MooraCalculationController;
+use App\Http\Controllers\SparepartController;
+use App\Http\Controllers\UsageLogController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
 
-Route::get('/login', fn () => view('auth.login'))->name('login');
-Route::get('/dashboard', fn () => view('dashboard.index'))->name('dashboard');
+    return view('auth.login');
+})->name('home');
 
-Route::prefix('master')->name('master.')->group(function () {
-    Route::get('/spareparts', fn () => view('master.spareparts'))->name('spareparts');
-    Route::get('/spareparts/{code}', fn (string $code) => view('master.sparepart-detail', ['code' => $code]))->name('spareparts.detail');
-    Route::get('/criteria', fn () => view('master.criteria'))->name('criteria');
-    Route::get('/weights', fn () => view('master.weights'))->name('weights');
-    Route::get('/alternatives', fn () => view('master.alternatives'))->name('alternatives');
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.store');
 });
 
-Route::prefix('sap')->name('sap.')->group(function () {
-    Route::get('/summary', fn () => view('sap.summary'))->name('summary');
-    Route::get('/materials', fn () => view('sap.materials'))->name('materials');
-    Route::get('/stock', fn () => view('sap.stock'))->name('stock');
-    Route::get('/consumption', fn () => view('sap.consumption'))->name('consumption');
-    Route::get('/purchasing', fn () => view('sap.purchasing'))->name('purchasing');
-});
+Route::middleware('auth')->group(function (): void {
+    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-Route::prefix('moora')->name('moora.')->group(function () {
-    Route::get('/process', fn () => view('moora.process'))->name('process');
-    Route::get('/matrix', fn () => view('moora.matrix'))->name('matrix');
-    Route::get('/normalization', fn () => view('moora.normalization'))->name('normalization');
-    Route::get('/optimization', fn () => view('moora.optimization'))->name('optimization');
-});
+    // Dashboard ringkasan
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::prefix('results')->name('results.')->group(function () {
-    Route::get('/', fn () => view('results.index'))->name('index');
-    Route::get('/{altCode}', fn (string $altCode) => view('results.detail', ['altCode' => $altCode]))->name('detail');
-});
+    // Pencatatan pemakaian sparepart (menu terpisah)
+    Route::middleware('can:manage-procurement')->group(function (): void {
+        Route::get('/usage-logs', [UsageLogController::class, 'index'])->name('usage-logs.index');
+        Route::post('/usage-logs', [UsageLogController::class, 'store'])->name('usage-logs.store');
+        Route::delete('/usage-logs/{usageLog}', [UsageLogController::class, 'destroy'])->name('usage-logs.destroy');
+    });
 
-Route::prefix('procurement')->name('procurement.')->group(function () {
-    Route::get('/recommendations', fn () => view('procurement.recommendations'))->name('recommendations');
-    Route::get('/list', fn () => view('procurement.list'))->name('list');
-    Route::get('/detail/{id}', fn (string $id) => view('procurement.detail', ['id' => $id]))->name('detail');
-    Route::get('/history', fn () => view('procurement.history'))->name('history');
-});
+    // Input Data Sparepart (Staf Pengadaan)
+    Route::middleware('can:manage-procurement')->group(function (): void {
+        Route::get('/spareparts', [SparepartController::class, 'index'])->name('spareparts.index');
+        Route::post('/spareparts', [SparepartController::class, 'store'])->name('spareparts.store');
+        Route::put('/spareparts/{sparepart}', [SparepartController::class, 'update'])->name('spareparts.update');
+        Route::delete('/spareparts/{sparepart}', [SparepartController::class, 'destroy'])->name('spareparts.destroy');
 
-Route::prefix('reports')->name('reports.')->group(function () {
-    Route::get('/moora', fn () => view('reports.moora'))->name('moora');
-    Route::get('/priority', fn () => view('reports.priority'))->name('priority');
-    Route::get('/sap', fn () => view('reports.sap'))->name('sap');
-});
+        // Pengaturan Kriteria, Bobot & Nilai Kritikalitas (Staf Pengadaan)
+        Route::get('/criteria', [CriteriaController::class, 'index'])->name('criteria.index');
+        Route::put('/criteria', [CriteriaController::class, 'update'])->name('criteria.update');
 
-Route::prefix('settings')->name('settings.')->group(function () {
-    Route::get('/profile', fn () => view('settings.profile'))->name('profile');
-    Route::get('/system', fn () => view('settings.system'))->name('system');
-    Route::get('/activity', fn () => view('settings.activity'))->name('activity');
+        // Eksekusi Perhitungan MOORA (Staf Pengadaan)
+        Route::post('/moora/calculate', [MooraCalculationController::class, 'store'])->name('moora.calculate');
+    });
+
+    // Perhitungan MOORA, Hasil Prioritas, Riwayat & Ekspor
+    Route::get('/moora', [MooraCalculationController::class, 'index'])->name('moora.index');
+    Route::get('/results', [MooraCalculationController::class, 'results'])->name('results.index');
+    Route::get('/history', [MooraCalculationController::class, 'history'])->name('history.index');
+    Route::get('/calculations/{calculation}/export', [MooraCalculationController::class, 'export'])->name('calculations.export');
 });
