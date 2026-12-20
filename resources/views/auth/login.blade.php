@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Login')
+@section('title', 'Masuk')
 
 @push('styles')
 <style>
@@ -32,15 +32,15 @@
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        font-size: 18px;
+        font-size: 16px;
     }
     .branding-hero {
         margin: 40px 0;
     }
     .branding-hero h1 {
-        font-size: 28px;
+        font-size: 30px;
         font-weight: 700;
-        line-height: 1.3;
+        line-height: 1.28;
         margin-bottom: 14px;
     }
     .branding-hero p {
@@ -51,13 +51,13 @@
     }
     .branding-illustration {
         margin-top: 32px;
-        padding: 24px;
+        padding: 20px;
         background-color: rgba(255,255,255,0.05);
         border: 1px solid rgba(255,255,255,0.1);
         border-radius: var(--radius-lg);
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
+        gap: 14px;
     }
     .illus-box {
         padding: 14px;
@@ -69,7 +69,7 @@
         display: block;
         font-size: 12px;
         margin-top: 8px;
-        color: rgba(255,255,255,0.85);
+        color: rgba(255,255,255,0.88);
         font-weight: 500;
     }
     .login-form-area {
@@ -103,20 +103,41 @@
         display: flex;
         align-items: center;
     }
+    .role-note {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        text-align: center;
+    }
     .demo-box {
-        margin-top: 20px;
+        margin-top: 18px;
         padding: 12px 14px;
         background-color: var(--blue-light);
-        border: 1px solid #BFDBFE;
+        border: 1px solid #F0CFA3;
         border-radius: var(--radius-sm);
-        font-size: 12.5px;
+        font-size: 12px;
         color: var(--navy-dark);
     }
-    .field-error {
-        color: var(--red);
-        font-size: 12px;
-        margin-top: 4px;
-        display: none;
+    .demo-account-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 6px;
+    }
+    .demo-fill-btn {
+        background-color: var(--white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--navy-dark);
+        cursor: pointer;
+    }
+    .demo-fill-btn:hover {
+        border-color: var(--blue-primary);
+        color: var(--blue-primary);
     }
     @media (max-width: 900px) {
         .login-wrapper { grid-template-columns: 1fr; }
@@ -132,79 +153,112 @@
             <div class="brand-logo-lg">SPK</div>
             <div>
                 <div style="font-weight:700;font-size:16px;letter-spacing:0.4px;">SPK PRIORITY PROCUREMENT</div>
-                <div style="font-size:12px;color:rgba(255,255,255,0.65);">Enterprise Decision Support System</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.68);">SPK MOORA &bull; Berbasis Data SAP</div>
             </div>
         </div>
 
         <div class="branding-hero">
-            <h1>Sistem Pendukung Keputusan Prioritas Pengadaan Sparepart Berbasis SAP</h1>
+            <h1>Prioritas pengadaan sparepart, tanpa tebak-tebakan.</h1>
             <p>
-                Evaluasi kebutuhan pengadaan sparepart secara objektif menggunakan metode
+                Sistem pendukung keputusan pemilihan prioritas pengadaan sparepart menggunakan metode
                 <strong>MOORA (Multi-Objective Optimization on the Basis of Ratio Analysis)</strong>
-                yang terintegrasi dengan data Material Master, Stock Overview, dan Consumption SAP.
+                berbasis data stok, ROP, lead time, riwayat pemakaian, dan harga satuan dari SAP.
             </p>
 
             <div class="branding-illustration">
                 <div class="illus-box">
-                    <i data-lucide="factory" style="width:28px;height:28px;color:#60A5FA;"></i>
-                    <span>Industrial Plant</span>
+                    <i data-lucide="database" style="width:26px;height:26px;color:#ffd275;"></i>
+                    <span>Data SAP Manual</span>
                 </div>
                 <div class="illus-box">
-                    <i data-lucide="package-search" style="width:28px;height:28px;color:#34D399;"></i>
-                    <span>SAP Inventory</span>
+                    <i data-lucide="calculator" style="width:26px;height:26px;color:#e3a587;"></i>
+                    <span>Langkah MOORA</span>
                 </div>
                 <div class="illus-box">
-                    <i data-lucide="bar-chart-3" style="width:28px;height:28px;color:#FBBF24;"></i>
-                    <span>MOORA Ranking</span>
+                    <i data-lucide="bar-chart-2" style="width:26px;height:26px;color:#db5a42;"></i>
+                    <span>Prioritas PR</span>
                 </div>
             </div>
         </div>
 
-        <div style="font-size:12px;color:rgba(255,255,255,0.55);display:flex;justify-content:space-between;">
-            <span>PT Industri Manufaktur Nusantara</span>
-            <span>Versi 1.0.0</span>
+        <div style="font-size:12px;color:rgba(255,255,255,0.58);display:flex;justify-content:space-between;">
+            <span>Tugas Akhir &middot; Sistem Pendukung Keputusan</span>
+            <span>Metode MOORA</span>
         </div>
     </div>
 
     <div class="login-form-area">
         <div class="login-card">
-            <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">Selamat Datang Kembali</h2>
-            <p style="color:var(--text-secondary);font-size:13.5px;margin-bottom:24px;">
-                Silakan masuk untuk mengakses sistem prioritas pengadaan sparepart
+            <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">Masuk</h2>
+            <p style="color:var(--text-secondary);font-size:13.5px;margin-bottom:22px;">
+                Masuk untuk mengelola data sparepart dan prioritas pengadaan divisi.
             </p>
 
-            <form id="loginForm" novalidate>
+            <form method="POST" action="{{ route('login.store') }}">
+                @csrf
+
                 <div class="form-group">
-                    <label class="form-label" for="username">Username atau Email</label>
-                    <input type="text" id="username" class="form-control-full" placeholder="admin@procurement.co.id" value="admin@procurement.co.id">
-                    <div class="field-error" id="usernameError">Username atau email wajib diisi.</div>
+                    <label class="form-label" for="username">Nama pengguna</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        class="form-control-full"
+                        placeholder="Masukkan username atau email"
+                        value="{{ old('username') }}"
+                        autocomplete="username"
+                        required
+                    >
+                    @error('username')
+                        <div class="form-error">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">Password</label>
+                    <label class="form-label" for="password">Kata sandi</label>
                     <div class="password-wrap">
-                        <input type="password" id="password" class="form-control-full" placeholder="Masukkan password" value="demo1234">
-                        <button type="button" class="password-toggle" id="togglePassword" title="Tampilkan/Sembunyikan Password">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control-full"
+                            placeholder="Masukkan kata sandi"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle" id="togglePassword" title="Tampilkan/Sembunyikan Kata Sandi">
                             <i data-lucide="eye" style="width:18px;height:18px;"></i>
                         </button>
                     </div>
-                    <div class="field-error" id="passwordError">Password minimal 4 karakter.</div>
+                    @error('password')
+                        <div class="form-error">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;font-size:13px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:13px;">
                     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                        <input type="checkbox" id="rememberMe" checked>
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
                         <span>Ingat saya</span>
                     </label>
-                    <a href="javascript:void(0)" id="forgotPwdLink">Lupa password?</a>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
                     <i data-lucide="log-in" style="width:18px;height:18px;"></i>
-                    <span>Masuk ke Sistem</span>
+                    <span>Masuk</span>
                 </button>
+
+                <p class="role-note">
+                    Akses tunggal divisi untuk input data SAP, perhitungan MOORA, dan ekspor prioritas pengadaan.
+                </p>
             </form>
 
+            <div class="demo-box">
+                <div style="font-weight:700;margin-bottom:4px;">Akun Divisi</div>
+                <div class="demo-account-row">
+                    <span><strong>Staf Pengadaan Divisi:</strong> <code>staf</code> / <code>staf1234</code></span>
+                    <button type="button" class="demo-fill-btn" data-fill-user="staf" data-fill-pass="staf1234">Isi</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -217,52 +271,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pwdInput = document.getElementById('password');
     const toggleBtn = document.getElementById('togglePassword');
-    toggleBtn.addEventListener('click', () => {
-        const isPwd = pwdInput.type === 'password';
-        pwdInput.type = isPwd ? 'text' : 'password';
-        toggleBtn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" style="width:18px;height:18px;"></i>`;
-        if (window.lucide) window.lucide.createIcons();
-    });
-
-    document.getElementById('forgotPwdLink').addEventListener('click', () => {
-        Swal.fire({
-            icon: 'info',
-            title: 'Reset Password',
-            text: 'Silakan hubungi IT Administrator SAP untuk melakukan reset password akun Anda.',
-            confirmButtonColor: '#2563A6'
+    if (toggleBtn && pwdInput) {
+        toggleBtn.addEventListener('click', () => {
+            const isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            toggleBtn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" style="width:18px;height:18px;"></i>`;
+            if (window.lucide) window.lucide.createIcons();
         });
-    });
+    }
 
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const user = document.getElementById('username').value.trim();
-        const pass = document.getElementById('password').value.trim();
-        const uErr = document.getElementById('usernameError');
-        const pErr = document.getElementById('passwordError');
-
-        uErr.style.display = user ? 'none' : 'block';
-        pErr.style.display = pass.length >= 4 ? 'none' : 'block';
-
-        if (!user || pass.length < 4) return;
-
-        if ((user === 'admin@procurement.co.id' || user === 'admin') && pass === 'demo1234') {
-            Swal.fire({
-                icon: 'success',
-                title: 'Login Berhasil',
-                text: 'Mengalihkan ke Dashboard SPK Priority Procurement...',
-                timer: 1000,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = "{{ route('dashboard') }}";
-            });
-        } else {
-            Swal.fire({
-                icon: 'error',
-                title: 'Kredensial Tidak Sesuai',
-                text: 'Username/email atau password yang Anda masukkan salah.',
-                confirmButtonColor: '#2563A6'
-            });
-        }
+    document.querySelectorAll('[data-fill-user]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('username').value = btn.dataset.fillUser;
+            document.getElementById('password').value = btn.dataset.fillPass;
+        });
     });
 });
 </script>
