@@ -1,126 +1,321 @@
-@extends('layouts.app', ['breadcrumbs' => [['label' => 'Hasil Perangkingan']]])
+@extends('layouts.app', ['breadcrumbs' => [['label' => 'Hasil Prioritas Pengadaan']]])
 
-@section('title', 'Hasil Perangkingan MOORA')
+@section('title', 'Hasil Prioritas Pengadaan')
 
 @section('content')
 <div class="page-header">
     <div>
-        <h1 class="page-title">Hasil Perangkingan MOORA</h1>
-        <p class="page-subtitle">Periode: Desember 2026 &bull; Plant: PLT-101 &amp; PLT-102 &bull; Status: Selesai Dihitung</p>
+        <h1 class="page-title">Hasil Prioritas Pengadaan</h1>
+        <p class="page-subtitle">Urutan sparepart yang perlu diprioritaskan, dihitung dengan MOORA dari data SAP dan penilaian kritikalitas.</p>
     </div>
     <div class="page-actions">
-        <button type="button" class="btn btn-outline" onclick="simulateExport('Excel', 'Hasil Perangkingan MOORA')">Export Laporan</button>
-        <a href="{{ route('procurement.recommendations') }}" class="btn btn-primary">Lihat Rekomendasi Pengadaan</a>
+        @can('manage-procurement')
+            <a href="{{ route('criteria.index') }}" class="btn btn-outline">Ubah bobot</a>
+        @endcan
+        @if ($calculation !== null)
+            <a href="{{ route('moora.index', ['calculation' => $calculation->id]) }}" class="btn btn-outline">Lihat perhitungan</a>
+            <a href="{{ route('calculations.export', ['calculation' => $calculation->id, 'format' => 'pdf', 'include_ranking' => 1, 'include_details' => 1]) }}" class="btn btn-outline">
+                <i data-lucide="file-text" style="width:16px;height:16px;"></i>
+                <span>Ekspor PDF</span>
+            </a>
+            <a href="{{ route('calculations.export', ['calculation' => $calculation->id, 'format' => 'xlsx', 'include_ranking' => 1, 'include_details' => 1]) }}" class="btn btn-primary">
+                <i data-lucide="file-spreadsheet" style="width:16px;height:16px;"></i>
+                <span>Ekspor ke Excel</span>
+            </a>
+        @endif
     </div>
 </div>
 
-<div class="grid grid-3" id="top3Cards" style="margin-bottom:24px;"></div>
-
-<div class="card" style="margin-bottom:20px;">
-    <div class="card-header"><h3 class="card-title">Perbandingan Nilai Optimasi (Y<sub>i</sub>) Seluruh Alternatif</h3></div>
-    <div class="card-body">
-        <canvas id="rankingChart" height="80"></canvas>
+@if ($isHistorical && $calculation !== null)
+    <div class="alert-banner">
+        <i data-lucide="history" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <div style="flex:1;">
+            Menampilkan hasil riwayat tanggal
+            <strong>{{ $calculation->calculated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</strong>
+            (oleh {{ $calculation->calculated_by_label }}).
+        </div>
+        <a href="{{ route('results.index') }}" class="btn btn-outline btn-sm">Lihat Terbaru</a>
     </div>
-</div>
+@endif
 
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title">Tabel Lengkap Hasil Perangkingan</h3>
-        <div class="toolbar-group">
-            <input type="text" id="resSearch" class="form-control" placeholder="Cari sparepart...">
-            <select id="resPrioFilter" class="form-select">
-                <option value="">Semua Prioritas</option>
-                <option value="Tinggi">Prioritas Tinggi</option>
-                <option value="Sedang">Prioritas Sedang</option>
-                <option value="Rendah">Prioritas Rendah</option>
-            </select>
+@if ($calculation === null)
+    <div class="card">
+        <div class="card-body">
+            <div class="empty-state">
+                <i data-lucide="bar-chart-2" style="width:36px;height:36px;color:var(--text-secondary);"></i>
+                <h4>Belum ada hasil prioritas pengadaan</h4>
+                <p>Perhitungan MOORA belum pernah dijalankan.</p>
+                @can('manage-procurement')
+                    <form method="POST" action="{{ route('moora.calculate') }}" style="margin-top:16px;">
+                        @csrf
+                        <input type="hidden" name="redirect_to" value="results">
+                        <button type="submit" class="btn btn-primary">Hitung Prioritas MOORA</button>
+                    </form>
+                @endcan
+            </div>
         </div>
     </div>
-    <div class="card-body" style="padding:0;">
-        <div class="table-responsive" style="border:none;">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Kode Material</th>
-                        <th>Nama Sparepart</th>
-                        <th>Kategori</th>
-                        <th>Stok</th>
-                        <th>Kebutuhan</th>
-                        <th>Benefit</th>
-                        <th>Cost</th>
-                        <th>Nilai Y<sub>i</sub></th>
-                        <th>Prioritas</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="resTableBody"></tbody>
-            </table>
+@else
+    @php $criteria = $calculation->criteria_snapshot; @endphp
+
+    <div class="results-split-grid">
+        {{-- Left Card: Priority Ranking Table --}}
+        <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Urutan prioritas pengadaan</h3>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                        Tanggal hitung: {{ $calculation->calculated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="badge badge-neutral">Yi = &Sigma; benefit &minus; &Sigma; cost</span>
+                    <select id="priorityFilter" class="form-select" style="padding:5px 10px;font-size:12.5px;">
+                        <option value="">Semua Prioritas</option>
+                        <option value="Tinggi">Prioritas Tinggi</option>
+                        <option value="Sedang">Prioritas Sedang</option>
+                        <option value="Rendah">Prioritas Rendah</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card-body" style="padding:0;">
+                <div class="table-responsive" style="border:none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:90px;">Peringkat</th>
+                                <th>Sparepart</th>
+                                <th class="num-col" style="width:120px;">Skor Yi</th>
+                                <th style="width:120px;text-align:center;">Prioritas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingTableBody">
+                            @foreach ($calculation->rankedItems as $item)
+                                <tr data-priority="{{ $item->priority->value }}">
+                                    <td>
+                                        <span class="priority-rank-num {{ $item->rank === 1 ? 'top-one' : '' }}">{{ $item->rank }}</span>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight:700;color:var(--text-primary);">{{ $item->description }}</div>
+                                        <div style="font-size:12px;color:var(--text-secondary);">
+                                            Material {{ $item->material_number }} &bull; {{ $item->alt_code }}
+                                            &bull; Stok {{ $item->current_stock }} / ROP {{ $item->rop }} (Selisih {{ $item->rop_gap }})
+                                        </div>
+                                    </td>
+                                    <td class="num-col">
+                                        <strong style="font-size:14px;">{{ number_format($item->yi_score, 4, '.', '') }}</strong>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <span class="badge {{ $item->priority->badgeClass() }}">{{ $item->priority->value }}</span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {{-- Right Card: Interactive Calculation Step Breakdown --}}
+        <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title" id="detailPanelTitle">Rincian: matriks ternormalisasi</h3>
+                    <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;" id="detailPanelSubtitle">
+                        Nilai xij dibagi akar jumlah kuadrat kolomnya.
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="step-pills" id="detailStepPills">
+                    <button type="button" class="step-pill-btn" data-panel="raw" data-title="Rincian: matriks keputusan" data-subtitle="Nilai awal tiap sparepart per kriteria.">
+                        <span class="pill-num">1</span> Matriks keputusan
+                    </button>
+                    <button type="button" class="step-pill-btn active" data-panel="normalized" data-title="Rincian: matriks ternormalisasi" data-subtitle="Nilai xij dibagi akar jumlah kuadrat kolomnya.">
+                        <span class="pill-num">2</span> Normalisasi
+                    </button>
+                    <button type="button" class="step-pill-btn" data-panel="weighted" data-title="Rincian: matriks terbobot" data-subtitle="Setiap x* dikalikan bobot kriteria (w × x*).">
+                        <span class="pill-num">3</span> Pembobotan
+                    </button>
+                    <button type="button" class="step-pill-btn" data-panel="optimization" data-title="Rincian: benefit − cost" data-subtitle="Selisih total benefit dan total cost (Yi).">
+                        <span class="pill-num">4</span> Benefit &minus; cost
+                    </button>
+                </div>
+
+                {{-- Panel 1: Raw --}}
+                <div class="js-detail-panel" data-panel-id="raw" style="display:none;">
+                    <div class="table-responsive">
+                        <table class="data-table compact-table">
+                            <thead>
+                                <tr>
+                                    <th>Alt.</th>
+                                    @foreach ($criteria as $c)
+                                        <th class="num-col" title="{{ $c['code'] }} — {{ $c['name'] }}: {{ $c['description'] ?? '' }}">{{ $c['code'] }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($calculation->rankedItems as $item)
+                                    <tr>
+                                        <td><strong>{{ $item->alt_code }}</strong></td>
+                                        @foreach ($criteria as $c)
+                                            <td class="num-col">{{ number_format((float) ($item->raw_values[$c['code']] ?? 0), 0, ',', '.') }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Panel 2: Normalized (Default Active) --}}
+                <div class="js-detail-panel" data-panel-id="normalized">
+                    <div class="table-responsive">
+                        <table class="data-table compact-table">
+                            <thead>
+                                <tr>
+                                    <th>Alt.</th>
+                                    @foreach ($criteria as $c)
+                                        <th class="num-col" title="{{ $c['code'] }} — {{ $c['name'] }}: {{ $c['description'] ?? '' }}">
+                                            {{ $c['code'] }}
+                                            @if (($c['type'] ?? '') === 'cost')
+                                                <div style="font-size:10px;text-transform:none;font-weight:500;">(cost)</div>
+                                            @endif
+                                        </th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($calculation->rankedItems as $item)
+                                    <tr>
+                                        <td><strong>{{ $item->alt_code }}</strong></td>
+                                        @foreach ($criteria as $c)
+                                            <td class="num-col">{{ number_format((float) ($item->normalized_values[$c['code']] ?? 0), 4, '.', '') }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Panel 3: Weighted --}}
+                <div class="js-detail-panel" data-panel-id="weighted" style="display:none;">
+                    <div class="table-responsive">
+                        <table class="data-table compact-table">
+                            <thead>
+                                <tr>
+                                    <th>Alt.</th>
+                                    @foreach ($criteria as $c)
+                                        <th class="num-col" title="{{ $c['code'] }} — {{ $c['name'] }}: {{ $c['description'] ?? '' }}">{{ $c['code'] }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($calculation->rankedItems as $item)
+                                    <tr>
+                                        <td><strong>{{ $item->alt_code }}</strong></td>
+                                        @foreach ($criteria as $c)
+                                            <td class="num-col">{{ number_format((float) ($item->weighted_values[$c['code']] ?? 0), 4, '.', '') }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Panel 4: Benefit - Cost --}}
+                <div class="js-detail-panel" data-panel-id="optimization" style="display:none;">
+                    <div class="table-responsive">
+                        <table class="data-table compact-table">
+                            <thead>
+                                <tr>
+                                    <th>Alt.</th>
+                                    <th class="num-col">&Sigma; Benefit</th>
+                                    <th class="num-col">&Sigma; Cost</th>
+                                    <th class="num-col">Yi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($calculation->rankedItems as $item)
+                                    <tr>
+                                        <td><strong>{{ $item->alt_code }}</strong></td>
+                                        <td class="num-col" style="color:var(--green);">{{ number_format($item->benefit_sum, 4, '.', '') }}</td>
+                                        <td class="num-col" style="color:var(--red);">{{ number_format($item->cost_sum, 4, '.', '') }}</td>
+                                        <td class="num-col"><strong>{{ number_format($item->yi_score, 4, '.', '') }}</strong></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- Compact Legend C1-C5 --}}
+                <div class="criteria-legend">
+                    <div class="criteria-legend-title">Keterangan Kriteria (C1&ndash;C5)</div>
+                    <div class="criteria-legend-list">
+                        @foreach ($criteria as $c)
+                            @php
+                                $isBenefit = ($c['type'] ?? 'benefit') === 'benefit';
+                                $w = rtrim(rtrim(number_format((float) $c['weight'], 2, '.', ''), '0'), '.');
+                            @endphp
+                            <div class="criteria-legend-item">
+                                <div>
+                                    <span class="criteria-legend-code">{{ $c['code'] }}</span>
+                                    <strong>{{ $c['name'] }}</strong>
+                                    @if (! empty($c['description']))
+                                        <span style="color:var(--text-secondary);"> &mdash; {{ $c['description'] }}</span>
+                                    @endif
+                                </div>
+                                <span style="white-space:nowrap;color:var(--text-secondary);font-size:11.5px;">
+                                    {{ $isBenefit ? 'Benefit' : 'Cost' }} &middot; <strong>{{ $w }}%</strong>
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <a href="{{ route('moora.index', ['calculation' => $calculation->id]) }}" style="font-size:12.5px;font-weight:600;">
+                        Lihat langkah lengkap 1&ndash;5 &rarr;
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
-</div>
+@endif
 @endsection
 
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const res = window.MOORA.calculate();
+    const filterEl = document.getElementById('priorityFilter');
+    if (filterEl) {
+        filterEl.addEventListener('change', () => {
+            const selected = filterEl.value;
+            document.querySelectorAll('#rankingTableBody tr').forEach(row => {
+                row.style.display = (!selected || row.dataset.priority === selected) ? '' : 'none';
+            });
+        });
+    }
 
-    // Top 3 Cards
-    document.getElementById('top3Cards').innerHTML = res.ranked.slice(0, 3).map(r => `
-        <div class="stat-card" style="border-top:3px solid ${r.rank === 1 ? 'var(--blue-primary)' : 'var(--navy-dark)'};">
-            <div class="stat-top">
-                <span class="badge badge-info">Peringkat #${r.rank}</span>
-                <span class="badge badge-${r.priority === 'Tinggi' ? 'danger' : 'warning'}">${r.priority}</span>
-            </div>
-            <div style="font-weight:700;font-size:15px;">${r.name}</div>
-            <div style="font-size:12px;color:var(--text-secondary);"><code>${r.materialCode}</code> &bull; Stok: ${r.currentStock} ${r.unit}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-                <span style="font-size:12px;color:var(--text-secondary);">Nilai Yi:</span>
-                <strong style="font-size:18px;color:var(--blue-primary);">${r.yi.toFixed(4)}</strong>
-            </div>
-        </div>
-    `).join('');
+    const pills = document.querySelectorAll('#detailStepPills .step-pill-btn');
+    const panels = document.querySelectorAll('.js-detail-panel');
+    const titleEl = document.getElementById('detailPanelTitle');
+    const subtitleEl = document.getElementById('detailPanelSubtitle');
 
-    new Chart(document.getElementById('rankingChart'), {
-        type: 'bar',
-        data: {
-            labels: res.ranked.map(r => `${r.altCode} (${r.materialCode})`),
-            datasets: [{ label: 'Nilai Optimasi (Yi)', data: res.ranked.map(r => r.yi.toFixed(4)), backgroundColor: '#db5a42', borderRadius: 4 }]
-        },
-        options: { responsive: true, plugins: { legend: { display: false } } }
+    pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            const target = pill.dataset.panel;
+            pills.forEach(p => p.classList.toggle('active', p === pill));
+            panels.forEach(panel => {
+                panel.style.display = panel.dataset.panelId === target ? 'block' : 'none';
+            });
+            if (titleEl) titleEl.textContent = pill.dataset.title;
+            if (subtitleEl) subtitleEl.textContent = pill.dataset.subtitle;
+        });
     });
-
-    const renderTable = () => {
-        const q = document.getElementById('resSearch').value.toLowerCase();
-        const pf = document.getElementById('resPrioFilter').value;
-        const rows = res.ranked.filter(r =>
-            (r.name.toLowerCase().includes(q) || r.materialCode.toLowerCase().includes(q)) &&
-            (!pf || r.priority === pf)
-        );
-        document.getElementById('resTableBody').innerHTML = rows.map(r => {
-            const cls = r.priority === 'Tinggi' ? 'danger' : (r.priority === 'Sedang' ? 'warning' : 'success');
-            return `
-                <tr>
-                    <td><strong>#${r.rank}</strong></td>
-                    <td><code>${r.materialCode}</code></td>
-                    <td><strong>${r.name}</strong></td>
-                    <td>${r.category}</td>
-                    <td>${r.currentStock} ${r.unit}</td>
-                    <td>${r.neededQty} ${r.unit}</td>
-                    <td style="color:var(--green);">+${r.benefitSum.toFixed(4)}</td>
-                    <td style="color:var(--red);">-${r.costSum.toFixed(4)}</td>
-                    <td><strong>${r.yi.toFixed(4)}</strong></td>
-                    <td><span class="badge badge-${cls}">${r.priority}</span></td>
-                    <td><a href="{{ url('/results') }}/${r.altCode}" class="btn btn-outline btn-sm">Detail</a></td>
-                </tr>
-            `;
-        }).join('');
-    };
-
-    document.getElementById('resSearch').addEventListener('input', renderTable);
-    document.getElementById('resPrioFilter').addEventListener('change', renderTable);
-    renderTable();
 });
 </script>
 @endpush
