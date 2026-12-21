@@ -65,7 +65,6 @@
             <div class="sidebar-role-box">
                 <span class="sidebar-role-label">Masuk sebagai</span>
                 <span class="sidebar-role-name">{{ auth()->user()->role->label() }}</span>
-                <span class="sidebar-role-sub">Data diinput manual dari SAP</span>
             </div>
         @endauth
     </div>
