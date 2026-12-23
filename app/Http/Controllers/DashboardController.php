@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MooraCalculation;
 use App\Models\Sparepart;
 use App\Models\UsageLog;
 use Illuminate\View\View;
@@ -19,12 +18,6 @@ class DashboardController extends Controller
         $totalUsage12Months = (int) $usageSummary->sum('annual_usage');
         $maxUsage = max(1, (int) ($usageSummary->max('annual_usage') ?? 1));
 
-        $latestCalculation = MooraCalculation::query()
-            ->with(['rankedItems' => fn ($query) => $query->limit(3)])
-            ->orderByDesc('calculated_at')
-            ->orderByDesc('id')
-            ->first();
-
         $recentUsageLogs = UsageLog::query()
             ->with('sparepart')
             ->orderByDesc('usage_date')
@@ -36,8 +29,6 @@ class DashboardController extends Controller
             'usageSummary' => $usageSummary,
             'totalUsage12Months' => $totalUsage12Months,
             'maxUsage' => $maxUsage,
-            'latestCalculation' => $latestCalculation,
-            'topPriorities' => $latestCalculation?->rankedItems ?? collect(),
             'recentUsageLogs' => $recentUsageLogs,
         ]);
     }
