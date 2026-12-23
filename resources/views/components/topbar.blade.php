@@ -32,39 +32,6 @@
             </span>
         </div>
 
-        {{-- Notification Dropdown --}}
-        @php $notifItems = $topbarNotifications ?? []; @endphp
-        <div class="dropdown-wrapper">
-            <button type="button" class="btn-icon" id="notifToggle" title="Notifikasi">
-                <i data-lucide="bell" style="width:18px;height:18px;"></i>
-                @if (count($notifItems) > 0)
-                    <span class="notif-badge">{{ count($notifItems) }}</span>
-                @endif
-            </button>
-            <div class="dropdown-panel" id="notifPanel">
-                <div class="dropdown-header">
-                    <span>Notifikasi Stok &amp; MOORA</span>
-                    <a href="{{ route('results.index') }}" style="font-size:12px;font-weight:500;">Hasil Prioritas</a>
-                </div>
-                <div class="dropdown-body">
-                    @forelse ($notifItems as $notif)
-                        <div class="dropdown-item">
-                            <span class="badge badge-{{ $notif['type'] }}" style="margin-top:2px;">&bull;</span>
-                            <div>
-                                <div style="font-weight:600;color:var(--text-primary);">{{ $notif['title'] }}</div>
-                                <div style="color:var(--text-secondary);font-size:12px;">{{ $notif['desc'] }}</div>
-                                <div style="color:var(--text-secondary);font-size:11px;margin-top:2px;">{{ $notif['meta'] }}</div>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="dropdown-item" style="color:var(--text-secondary);">
-                            Belum ada notifikasi terbaru.
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
         {{-- User Profile Dropdown --}}
         @auth
             <div class="dropdown-wrapper">
