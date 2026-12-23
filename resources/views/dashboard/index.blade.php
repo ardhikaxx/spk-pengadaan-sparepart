@@ -24,85 +24,40 @@
     </div>
 </div>
 
-{{-- Top Row: 12-Month Usage Summary & Top Priorities --}}
-<div class="grid grid-3" style="margin-bottom:24px;">
-    <div class="card" style="grid-column: span 2; margin-bottom:0;">
-        <div class="card-header">
-            <div>
-                <h3 class="card-title">Ringkasan pemakaian sparepart</h3>
-                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Jumlah unit terpakai per sparepart</div>
-            </div>
-            <span class="badge badge-neutral">12 bulan terakhir &middot; total {{ number_format($totalUsage12Months, 0, ',', '.') }} unit</span>
+{{-- Top Row: 12-Month Usage Summary --}}
+<div class="card" style="margin-bottom:24px;">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Ringkasan pemakaian sparepart</h3>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Jumlah unit terpakai per sparepart</div>
         </div>
-        <div class="card-body">
-            @if ($usageSummary->isEmpty())
-                <div class="empty-state">
-                    <i data-lucide="package-open" style="width:32px;height:32px;color:var(--text-secondary);"></i>
-                    <h4>Belum ada data sparepart</h4>
-                    <p>Tambahkan data sparepart terlebih dahulu untuk melihat ringkasan pemakaian 12 bulan terakhir.</p>
-                </div>
-            @else
-                <div class="usage-bar-list">
-                    @foreach ($usageSummary as $sparepart)
-                        @php
-                            $percent = $maxUsage > 0 ? round(($sparepart->annual_usage / $maxUsage) * 100, 1) : 0;
-                        @endphp
-                        <div class="usage-bar-row">
-                            <span class="usage-bar-name" title="{{ $sparepart->description }} ({{ $sparepart->material_number }})">
-                                {{ $sparepart->description }}
-                            </span>
-                            <div class="usage-bar-track">
-                                <div class="usage-bar-fill" style="width: {{ max(4, $percent) }}%;"></div>
-                            </div>
-                            <span class="usage-bar-value">{{ number_format($sparepart->annual_usage, 0, ',', '.') }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </div>
+        <span class="badge badge-neutral">12 bulan terakhir &middot; total {{ number_format($totalUsage12Months, 0, ',', '.') }} unit</span>
     </div>
-
-    <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;">
-        <div class="card-header">
-            <h3 class="card-title">Prioritas teratas</h3>
-            @if ($latestCalculation !== null)
-                <span style="font-size:11.5px;color:var(--text-secondary);">
-                    {{ $latestCalculation->calculated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') }}
-                </span>
-            @endif
-        </div>
-        <div class="card-body" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-            @if ($topPriorities->isEmpty())
-                <div class="empty-state" style="padding:20px 8px;">
-                    <p>Belum ada hasil perhitungan MOORA tersimpan.</p>
-                </div>
-            @else
-                <div class="priority-list">
-                    @foreach ($topPriorities as $item)
-                        <div class="priority-list-item">
-                            <div class="priority-rank-info">
-                                <span class="priority-rank-num {{ $item->rank === 1 ? 'top-one' : '' }}">{{ $item->rank }}</span>
-                                <div style="min-width:0;">
-                                    <div style="font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                        {{ $item->description }}
-                                    </div>
-                                    <div style="font-size:11.5px;color:var(--text-secondary);">
-                                        Yi {{ number_format($item->yi_score, 4, '.', '') }}
-                                    </div>
-                                </div>
-                            </div>
-                            <span class="badge {{ $item->priority->badgeClass() }}">{{ $item->priority->value }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-
-            <div style="margin-top:16px;">
-                <a href="{{ route('results.index') }}" class="btn btn-outline" style="width:100%;">
-                    <span>Lihat semua peringkat</span>
-                </a>
+    <div class="card-body">
+        @if ($usageSummary->isEmpty())
+            <div class="empty-state">
+                <i data-lucide="package-open" style="width:32px;height:32px;color:var(--text-secondary);"></i>
+                <h4>Belum ada data sparepart</h4>
+                <p>Tambahkan data sparepart terlebih dahulu untuk melihat ringkasan pemakaian 12 bulan terakhir.</p>
             </div>
-        </div>
+        @else
+            <div class="usage-bar-list">
+                @foreach ($usageSummary as $sparepart)
+                    @php
+                        $percent = $maxUsage > 0 ? round(($sparepart->annual_usage / $maxUsage) * 100, 1) : 0;
+                    @endphp
+                    <div class="usage-bar-row">
+                        <span class="usage-bar-name" title="{{ $sparepart->description }} ({{ $sparepart->material_number }})">
+                            {{ $sparepart->description }}
+                        </span>
+                        <div class="usage-bar-track">
+                            <div class="usage-bar-fill" style="width: {{ max(4, $percent) }}%;"></div>
+                        </div>
+                        <span class="usage-bar-value">{{ number_format($sparepart->annual_usage, 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </div>
 
