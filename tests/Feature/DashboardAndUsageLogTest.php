@@ -17,6 +17,10 @@ test('dashboard displays usage summary and links to dedicated usage logs menu wi
         ->assertSee('Ringkasan pemakaian sparepart')
         ->assertSee('V-Belt B-85')
         ->assertSee(route('usage-logs.index'))
+        ->assertDontSee('Prioritas teratas')
+        ->assertDontSee('Lihat semua peringkat')
+        ->assertDontSee('notifToggle', false)
+        ->assertDontSee('Notifikasi Stok')
         ->assertDontSee('Simpan pemakaian');
 });
 
