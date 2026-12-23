@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Dropdowns (Notifications & User Menu)
+    // User Menu Dropdown
     const setupDropdown = (toggleId, panelId) => {
         const toggle = document.getElementById(toggleId);
         const panel = document.getElementById(panelId);
@@ -42,7 +42,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    setupDropdown('notifToggle', 'notifPanel');
     setupDropdown('userMenuToggle', 'userMenuPanel');
 
     document.addEventListener('click', () => {
