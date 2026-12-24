@@ -21,7 +21,11 @@ test('dashboard displays usage summary and links to dedicated usage logs menu wi
         ->assertDontSee('Lihat semua peringkat')
         ->assertDontSee('notifToggle', false)
         ->assertDontSee('Notifikasi Stok')
-        ->assertDontSee('Simpan pemakaian');
+        ->assertDontSee('Simpan pemakaian')
+        ->assertDontSee('Catat pemakaian')
+        ->assertDontSee('Kelola pemakaian')
+        ->assertDontSee('Hitung prioritas')
+        ->assertDontSee(route('moora.calculate'), false);
 });
 
 test('usage logs page lists records and supports filtering by sparepart', function () {
