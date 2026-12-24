@@ -8,20 +8,6 @@
         <h1 class="page-title">Dashboard</h1>
         <p class="page-subtitle">Ringkasan pemakaian sparepart 12 bulan terakhir dan urutan prioritas pengadaan MOORA.</p>
     </div>
-    <div class="page-actions">
-        <a href="{{ route('usage-logs.index') }}" class="btn btn-outline">
-            <i data-lucide="clipboard-list" style="width:16px;height:16px;"></i>
-            <span>Catat pemakaian</span>
-        </a>
-        <form method="POST" action="{{ route('moora.calculate') }}" style="margin:0;">
-            @csrf
-            <input type="hidden" name="redirect_to" value="results">
-            <button type="submit" class="btn btn-primary">
-                <i data-lucide="calculator" style="width:16px;height:16px;"></i>
-                <span>Hitung prioritas</span>
-            </button>
-        </form>
-    </div>
 </div>
 
 {{-- Top Row: 12-Month Usage Summary --}}
@@ -70,10 +56,6 @@
                 Menampilkan 5 pencatatan terakhir. Input dan pengelolaan lengkap tersedia di menu Pemakaian Sparepart.
             </div>
         </div>
-        <a href="{{ route('usage-logs.index') }}" class="btn btn-outline btn-sm">
-            <span>Kelola pemakaian</span>
-            <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
-        </a>
     </div>
     <div class="card-body" style="padding:0;">
         <div class="table-responsive" style="border:none;">
